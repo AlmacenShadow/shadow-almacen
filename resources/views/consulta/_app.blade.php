@@ -132,6 +132,7 @@ window.ConsultaLotes = (function () {
           ${l.cliente ? `<span title="Propietario externo: ${esc(l.cliente)}" class="text-xs bg-yellow-100 text-yellow-900 px-1.5 py-0.5 rounded">⚠ ${esc(l.cliente)}</span>` : ''}
         </div>
         <div class="text-xs text-slate-500 truncate">${esc([l.ral_nombre, l.descripcion].filter(Boolean).join(' · '))}</div>
+        ${l.notas_lote ? `<div class="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 mt-1 truncate" title="${esc(l.notas_lote)}">📝 ${esc(l.notas_lote)}</div>` : ''}
       </div>
       <div class="text-right flex-shrink-0">
         ${l.ubicacion_nombre ? `<span class="inline-block font-mono font-bold text-sm bg-sky-100 text-sky-900 px-2 py-0.5 rounded">${esc(l.ubicacion_nombre)}</span>` : '<span class="text-xs text-slate-400">sin ubicación</span>'}
