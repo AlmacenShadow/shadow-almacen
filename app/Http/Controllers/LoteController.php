@@ -30,6 +30,7 @@ class LoteController extends Controller
             ->leftJoin('v_stock_lote', 'v_stock_lote.lote_id', '=', 'lotes.id')
             ->select(
                 'lotes.id',
+                'lotes.producto_id',
                 'lotes.codigo_barcode',
                 'lotes.fecha_recepcion',
                 'lotes.fecha_vencimiento',

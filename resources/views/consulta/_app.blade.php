@@ -126,6 +126,7 @@ window.ConsultaLotes = (function () {
       <div class="flex-1 min-w-0">
         <div class="flex items-center gap-1.5 flex-wrap">
           <span class="font-mono text-xs text-slate-500">${esc(l.codigo)}</span>
+          ${l.producto_codigo ? `<span class="font-mono font-semibold text-[0.65rem] text-slate-700 bg-slate-100 border border-slate-300 px-1.5 py-0.5 rounded" title="ID del producto">${esc(l.producto_codigo)}</span>` : ''}
           ${l.sigla ? `<span class="font-mono font-bold text-[0.65rem] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">${esc(l.sigla)}</span>` : ''}
           <span class="font-mono font-semibold">${esc(l.ral)}</span>
           <span class="text-sm text-slate-600">· ${esc(l.acabado_corto)}</span> ${bandera(l.origen)}
@@ -201,6 +202,7 @@ window.ConsultaLotes = (function () {
       ${l.cliente ? `<div class="bg-yellow-50 border-2 border-yellow-400 text-yellow-900 rounded-lg px-3 py-2 font-semibold">⚠ Propietario externo: ${esc(l.cliente)}</div>` : ''}
       ${l.caja_abierta_kg != null ? `<div class="bg-sky-50 border border-sky-300 text-sky-900 rounded-lg px-3 py-2">📦 Tiene una caja abierta de ~${kg(l.caja_abierta_kg)} kg: úsala primero.</div>` : ''}
       <div class="text-sm">
+        ${fila('ID del producto', esc(l.producto_codigo))}
         ${fila('Stock', `${kg(l.stock_kg)} kg de ${kg(l.recibido_kg)} kg recibidos`)}
         ${fila('Cajas recibidas', String(l.cajas))}
         ${fila('Textura', esc(l.textura))}

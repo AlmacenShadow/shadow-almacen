@@ -25,7 +25,7 @@ class ConsultaLotes
             ->leftJoin('ral_catalogo', 'ral_catalogo.codigo', '=', 'productos.ral')
             ->leftJoin('v_stock_lote', 'v_stock_lote.lote_id', '=', 'lotes.id')
             ->select(
-                'lotes.id', 'lotes.codigo_barcode', 'lotes.fecha_recepcion', 'lotes.fecha_vencimiento',
+                'lotes.id', 'lotes.producto_id', 'lotes.codigo_barcode', 'lotes.fecha_recepcion', 'lotes.fecha_vencimiento',
                 'lotes.peso_total_recepcionado_kg', 'lotes.cantidad_cajas', 'lotes.proveedor', 'lotes.factura',
                 'lotes.propietario_externo', 'lotes.propietario_nombre', 'lotes.notas as lote_notas', 'lotes.ubicacion',
                 'productos.ral', 'productos.tipo_pintura', 'productos.descripcion', 'productos.acabado',
@@ -47,6 +47,7 @@ class ConsultaLotes
                 $fila = [
                     'id'          => $l->id,
                     'codigo'      => $l->codigo_barcode,
+                    'producto_codigo' => Producto::codigoDe((int) $l->producto_id),
                     'ral'         => $l->ral,
                     'ral_nombre'  => $l->ral_nombre,
                     'hex'         => $l->hex_override ?: ($l->ral_hex ?: Producto::HEX_FALLBACK),
@@ -82,7 +83,7 @@ class ConsultaLotes
                     ], $e['fuera']),
                 ];
                 $fila['buscar'] = (string) Str::of(implode(' ', array_filter([
-                    $fila['codigo'], $fila['ral'], $fila['ral_nombre'], $fila['sigla'], $fila['tipo'], $fila['textura'],
+                    $fila['codigo'], $fila['producto_codigo'], $fila['ral'], $fila['ral_nombre'], $fila['sigla'], $fila['tipo'], $fila['textura'],
                     $fila['descripcion'], $fila['marca'], $fila['referencia'], $fila['origen_nombre'], $fila['cliente'],
                     $fila['cliente'] ? 'cliente externo' : null, $fila['proveedor'], $fila['notas_lote'],
                     $fila['notas_producto'], $ubic,

@@ -58,6 +58,7 @@ class MovimientoController extends Controller
                 'usuarios.rol as usuario_rol',
                 'lotes.codigo_barcode as lote_codigo',
                 'lotes.id as lote_id',
+                'lotes.producto_id',
                 'productos.ral',
                 DB::raw('texturas.nombre as textura'),
                 'productos.brillo_pct',
