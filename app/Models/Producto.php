@@ -57,6 +57,12 @@ class Producto extends Model
     public const SUPERFICIES = ['liso' => 'Liso', 'texturizado' => 'Texturizado'];
 
     /** Sigla del tipo de pintura (clave guardada en productos.tipo_pintura). */
+    /** Código visible y único del producto: "P-0042" (sale del id). */
+    public static function codigoDe(?int $id): string
+    {
+        return $id ? 'P-' . str_pad((string) $id, 4, '0', STR_PAD_LEFT) : '';
+    }
+
     public static function sigla(?string $tipo): ?string
     {
         return Catalogo::sigla($tipo);

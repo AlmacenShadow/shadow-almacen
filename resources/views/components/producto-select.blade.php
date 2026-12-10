@@ -5,7 +5,7 @@
   propia: un input oculto (name) + botón + panel con buscador y lista.
   Teclado: escribir filtra, ↑ ↓ mueven, Enter elige, Esc cierra.
 
-  Busca en: sigla, tipo, RAL, nombre del color, textura, descripción, marca,
+  Busca en: código (P-0042), sigla, tipo, RAL, nombre del color, textura, descripción, marca,
   referencia y país. Varias palabras = deben estar todas ("pol 9003 mate").
   Sin distinguir mayúsculas ni acentos.
 
@@ -17,6 +17,8 @@
   $sel = $productos->firstWhere('id', (int) $selected);
   $C = \App\Support\Catalogo::class;
   $textoBusqueda = fn ($p) => \Illuminate\Support\Str::of(implode(' ', array_filter([
+      \App\Models\Producto::codigoDe($p->id),
+      'id' . $p->id,
       \App\Models\Producto::sigla($p->tipo_pintura),
       $C::nombre('tipo_pintura', $p->tipo_pintura),
       $p->ral,
@@ -48,7 +50,7 @@
     <div class="p-2 border-b border-slate-100 flex items-center gap-2">
       <svg class="w-4 h-4 text-slate-400 flex-shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="m14 14 4 4"/></svg>
       <input type="text" data-ps-buscar autocomplete="off" spellcheck="false"
-             placeholder="Buscar: RAL, color, sigla, textura, marca, país…"
+             placeholder="Buscar: ID (P-0042), RAL, color, sigla, textura, marca, país…"
              class="flex-1 px-2 py-1.5 text-sm border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-400">
       <span data-ps-contador class="text-xs text-slate-400 tabular-nums whitespace-nowrap"></span>
     </div>

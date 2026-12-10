@@ -42,6 +42,7 @@
         <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
           <tr>
             <th class="px-3 py-3 w-12"></th>
+            <th class="text-left px-3 py-3" data-orden="num">ID</th>
             <th class="text-left px-4 py-3" data-orden="texto">Producto</th>
             <th class="text-left px-4 py-3" data-orden="texto">Textura</th>
             <th class="text-center px-4 py-3" data-orden="texto">Origen</th>
@@ -66,6 +67,7 @@
                       style="background-color: {{ $p->hex_resuelto }}"
                       title="{{ $p->hex_resuelto }}"></span>
               </td>
+              <td class="px-3 py-3 font-mono font-semibold text-slate-700 whitespace-nowrap" data-v="{{ $p->id }}">{{ \App\Models\Producto::codigoDe($p->id) }}</td>
               <td class="px-4 py-3" data-v="{{ $p->ral }} {{ $p->ral_nombre_oficial }} {{ $p->descripcion }}">
                 <div class="flex items-center gap-2">
                   @if ($sigla = \App\Models\Producto::sigla($p->tipo_pintura))

@@ -5,6 +5,7 @@
 @endphp
 <span class="flex items-center gap-2.5 min-w-0">
   <span class="w-6 h-6 rounded border border-slate-300 flex-shrink-0 shadow-sm" style="background-color: {{ $p->hex }}"></span>
+  <span class="font-mono font-semibold text-xs text-slate-700 bg-slate-100 border border-slate-300 px-1.5 py-0.5 rounded flex-shrink-0">{{ \App\Models\Producto::codigoDe($p->id) }}</span>
   @if ($sigla)
     <span class="font-mono font-bold text-[0.65rem] tracking-wide bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded flex-shrink-0">{{ $sigla }}</span>
   @endif
