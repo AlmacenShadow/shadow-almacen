@@ -226,13 +226,13 @@ class LoteController extends Controller
      * con polvo. Con un payload corto como "LOT-00001" el QR sigue siendo
      * versión 1 (21x21 módulos) incluso con H.
      */
-    private function qrDataUri(Lote $lote): string
+    private function qrDataUri(Lote $lote, int $pxModulo = 12): string
     {
         $b64 = (new \Milon\Barcode\DNS2D())->getBarcodePNG(
             $lote->codigo_barcode,
             'QRCODE,H',
-            12,    // px por módulo
-            12,
+            $pxModulo,    // px por módulo
+            $pxModulo,
             [0, 0, 0]
         );
 
@@ -297,15 +297,20 @@ class LoteController extends Controller
     }
 
     /**
-     * Genera un PDF con las etiquetas del lote en formato Avery 5160
-     * (3 columnas x 10 filas en hoja carta vertical).
+     * Genera un PDF con las etiquetas del lote.
+     *
+     * Dos formatos:
+     *   - termica (default): una etiqueta grande por página en rollo térmico
+     *                        de 4×6 pulgadas (Labeer Y43). QR grande.
+     *   - avery            : hoja carta 3×10, etiquetas chicas de 67×25 mm.
      *
      * Parámetros de query:
+     *   - formato    (string, opcional): "termica" | "avery". Default: termica.
      *   - cantidad   (int, opcional): total de etiquetas a imprimir.
      *                Default: cantidad_cajas * parámetro etiquetas.por_caja (3).
-     *   - desde_fila (int 1-10, opcional): solo aplica a la primera hoja.
-     *                Si la hoja física tiene las primeras N-1 filas ya usadas,
-     *                empezamos a pintar en la fila N. Default: 1.
+     *   - desde_fila (int 1-10, opcional): SOLO formato avery. Si la hoja física
+     *                tiene las primeras N-1 filas ya usadas, empezamos a pintar
+     *                en la fila N. Default: 1.
      */
     public function etiquetasPdf(Request $request, Lote $lote)
     {
@@ -313,14 +318,29 @@ class LoteController extends Controller
 
         $defaultCantidad = $lote->cantidad_cajas * \App\Support\Parametros::etiquetasPorCaja();
         $params = $request->validate([
+            'formato'    => ['nullable', \Illuminate\Validation\Rule::in(['termica', 'avery'])],
             'cantidad'   => ['nullable', 'integer', 'min:1', 'max:300'],
             'desde_fila' => ['nullable', 'integer', 'min:1', 'max:10'],
         ]);
 
+        $formato    = $params['formato']    ?? 'termica';
         $cantidad   = $params['cantidad']   ?? $defaultCantidad;
         $desdeFila  = $params['desde_fila'] ?? 1;
 
         $lote->load('producto.textura', 'producto.ralCatalogo');
+
+        // Formato térmico 4×6: una etiqueta grande por página, QR dominante.
+        // El QR se genera con más px por módulo para que salga nítido al
+        // imprimirlo a ~78 mm en la impresora térmica.
+        if ($formato === 'termica') {
+            $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('lotes.etiquetas_termica_pdf', [
+                'lote'      => $lote,
+                'cantidad'  => $cantidad,
+                'qrDataUri' => $this->qrDataUri($lote, 30),
+            ])->setPaper([0, 0, 288, 432]);   // 4×6 pulgadas = 288×432 pt
+
+            return $pdf->stream("etiquetas-{$lote->codigo_barcode}.pdf");
+        }
 
         // Construimos las posiciones (offset_top, offset_left, en mm) de cada
         // etiqueta en la página. Cada hoja: 3 cols x 10 rows. Primera hoja
