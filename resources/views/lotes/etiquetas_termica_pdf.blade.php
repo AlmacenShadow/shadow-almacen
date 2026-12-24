@@ -12,9 +12,14 @@
     escala real. Si al medir una impresion al 100% el QR no sale cuadrado o la
     etiqueta no mide 4x6 exactas, ajustar aca y volver a medir.
   */
-  $margen   = 6;          // mm de aire alrededor del contenido
-  $qrLado   = 78;         // mm — QR grande, el que la tablet tiene que leer
-  $pildora  = 9;          // mm de alto de la muestra de color RAL
+  // Escala global del contenido (QR + textos). La pagina sigue siendo 4x6;
+  // bajar esto achica todo junto. Carlos pidio 90% (2026-12-24, salia enorme).
+  $escala   = 0.9;
+
+  $margen   = 6;                      // mm de aire alrededor del contenido
+  $qrLado   = round(78 * $escala, 1); // mm — QR grande, el que la tablet tiene que leer
+  $pildora  = round(9 * $escala, 1);  // mm de alto de la muestra de color RAL
+  $pt       = fn ($base) => round($base * $escala, 1) . 'pt';
 
   $fechas = 'R' . $lote->fecha_recepcion->format('ym');
   if ($lote->fecha_vencimiento) {
@@ -58,12 +63,12 @@
       overflow: hidden;
     }
     .et-ral {
-      font-size: 40pt;
+      font-size: {{ $pt(40) }};
       font-weight: bold;
     }
     .et-nombre {
       display: block;
-      font-size: 13pt;
+      font-size: {{ $pt(13) }};
       font-weight: bold;
       text-transform: uppercase;
       color: #222;
@@ -72,7 +77,7 @@
       overflow: hidden;
     }
     .et-textura {
-      font-size: 15pt;
+      font-size: {{ $pt(15) }};
       color: #333;
       line-height: 1;
       margin-top: 2mm;
@@ -93,7 +98,7 @@
     /* Codigo de lote grande en mono: lo que se lee a ojo si el QR falla. */
     .et-codigo {
       font-family: "Courier New", monospace;
-      font-size: 26pt;
+      font-size: {{ $pt(26) }};
       font-weight: bold;
       line-height: 1;
       margin: 3mm 0 0 0;
@@ -109,7 +114,7 @@
     }
 
     .et-fechas {
-      font-size: 11pt;
+      font-size: {{ $pt(11) }};
       color: #555;
       line-height: 1;
       margin-top: 2.5mm;
