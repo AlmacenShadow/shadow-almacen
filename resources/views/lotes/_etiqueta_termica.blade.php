@@ -3,6 +3,10 @@
   todo a partir de $lote y recibe $qrDataUri ya generado. La usan el PDF de un
   solo lote y el PDF masivo. Los estilos viven en _etiqueta_termica_estilos.
 
+  Diseno segun el modelo aprobado (2026-12-27): P-xxxx, RAL enorme, nombre,
+  tipo, acabado + brillo, origen, linea, LOT, QR, linea, fechas en 2 columnas.
+  Sin curado / marca / descripcion / barra de color (quedaron fuera del modelo).
+
   NO imprime datos privados: nunca las notas del lote ni el nombre del
   propietario externo (solo el triangulo si es ajeno).
 --}}
@@ -13,19 +17,7 @@
   $tipoNombre = \App\Support\Catalogo::nombre('tipo_pintura', $p->tipo_pintura);
   $acabado    = implode(' · ', \App\Models\Producto::acabadoCorto($p));
   $pais       = \App\Support\Catalogo::nombre('origen', $p->origen);
-
-  $curado = [];
-  if (!empty($p->curado_temp_c))     $curado[] = $p->curado_temp_c . '°C';
-  if (!empty($p->curado_tiempo_min)) $curado[] = $p->curado_tiempo_min . ' min';
-  $curado = implode(' · ', $curado);
-
-  $marcaRef = implode(' · ', array_filter([$p->marca, $p->referencia]));
-  $externo  = (bool) $lote->propietario_externo;
-
-  $fechas = 'Recibido ' . $lote->fecha_recepcion->format('m/Y');
-  if ($lote->fecha_vencimiento) {
-      $fechas .= '   ·   Vence ' . $lote->fecha_vencimiento->format('m/Y');
-  }
+  $externo    = (bool) $lote->propietario_externo;
 
   $acabadoLine = array_filter([
     $acabado !== '' ? $acabado : null,
@@ -45,33 +37,37 @@
   @endif
 
   @if ($tipoNombre)
-    <div class="et-attr"><b>{{ $tipoNombre }}</b></div>
+    <div class="et-attr">{{ $tipoNombre }}</div>
   @endif
   @if (!empty($acabadoLine))
-    <div class="et-attr"><b>{{ implode(' · ', $acabadoLine) }}</b></div>
-  @endif
-  @if ($curado !== '')
-    <div class="et-attr"><span class="k">Curado</span> {{ $curado }}</div>
-  @endif
-  @if ($marcaRef !== '')
-    <div class="et-attr">{{ $marcaRef }}</div>
+    <div class="et-attr">{{ implode(' · ', $acabadoLine) }}</div>
   @endif
   @if ($pais)
-    <div class="et-attr"><span class="k">País</span> {{ $pais }}</div>
+    <div class="et-attr">Origen: {{ $pais }}</div>
   @endif
-  @if (!empty($p->descripcion))
-    <div class="et-attr">{{ $p->descripcion }}</div>
-  @endif
+
+  <div class="et-rule"></div>
+
+  <p class="et-codigo">{{ $lote->codigo_barcode }}</p>
 
   <div class="et-qr-wrap">
     <img class="et-qr" src="{{ $qrDataUri }}" alt="{{ $lote->codigo_barcode }}">
   </div>
 
-  <p class="et-codigo">{{ $lote->codigo_barcode }}</p>
+  <div class="et-rule"></div>
 
-  <div class="et-pildora-wrap">
-    <div class="et-pildora" style="background-color: {{ $p->hex }};"></div>
-  </div>
-
-  <div class="et-fechas">{{ $fechas }}</div>
+  <table class="et-fechas">
+    <tr>
+      <td @unless ($lote->fecha_vencimiento) style="width: 100%;" @endunless>
+        <div class="et-fecha-rotulo">RECIBIDO</div>
+        <div class="et-fecha-valor">{{ $lote->fecha_recepcion->format('m/Y') }}</div>
+      </td>
+      @if ($lote->fecha_vencimiento)
+        <td>
+          <div class="et-fecha-rotulo">VENCE</div>
+          <div class="et-fecha-valor">{{ $lote->fecha_vencimiento->format('m/Y') }}</div>
+        </td>
+      @endif
+    </tr>
+  </table>
 </div>

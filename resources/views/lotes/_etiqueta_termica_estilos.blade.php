@@ -1,6 +1,9 @@
 {{--
   Estilos compartidos de la etiqueta termica 4x6. Lo usan tanto el PDF de un
   solo lote (varias copias) como el PDF masivo (una etiqueta por lote).
+
+  Diseno segun el modelo aprobado por Carlos (2026-12-27): todo en negrita
+  fuerte y centrado, con lineas divisorias y las fechas en dos columnas.
 --}}
 <style>
   @page {
@@ -11,6 +14,7 @@
     margin: 0;
     padding: 0;
     font-family: "Helvetica", "Arial", sans-serif;
+    font-weight: bold;
     color: #000;
   }
   /* Alto por debajo de la pagina fisica (152.4mm) + page-break-inside:avoid:
@@ -40,49 +44,54 @@
     border-left: 16mm solid transparent;
   }
 
-  /* Codigo interno del producto (P-0042). */
+  /* Codigo interno del producto (P-0099). */
   .et-pcod {
-    font-family: "Courier New", monospace;
-    font-size: 12pt;
-    font-weight: bold;
-    color: #333;
+    font-size: 14pt;
     line-height: 1;
+    letter-spacing: 1px;
   }
 
-  /* RAL grande + nombre oficial. */
+  /* RAL gigante. */
   .et-ral {
-    font-size: 34pt;
-    font-weight: bold;
-    line-height: 1;
-    margin-top: 1mm;
+    font-size: 46pt;
+    line-height: 0.95;
+    margin-top: 0.5mm;
+    letter-spacing: -1px;
     white-space: nowrap;
     overflow: hidden;
   }
+  /* Nombre oficial del color, grande. */
   .et-nombre {
-    font-size: 12pt;
-    font-weight: bold;
+    font-size: 19pt;
     text-transform: uppercase;
-    color: #222;
-    line-height: 1.05;
-    margin-top: 1mm;
+    line-height: 1;
+    margin-top: 0.5mm;
     white-space: nowrap;
     overflow: hidden;
   }
 
-  /* Atributos del producto, una idea por linea, compactas. */
+  /* Atributos del producto, una idea por linea. Si una linea es muy larga
+     (varios acabados), baja de renglon en vez de recortarse. */
   .et-attr {
-    font-size: 11pt;
-    color: #222;
-    line-height: 1.15;
-    margin-top: 1mm;
-    padding: 0 2mm;
+    font-size: 13pt;
+    line-height: 1.1;
+    margin-top: 0.8mm;
+    padding: 0 3mm;
+    word-wrap: break-word;
   }
-  .et-attr .k {
-    color: #666;
-    font-weight: normal;
+
+  /* Lineas divisorias arriba y abajo del bloque central. */
+  .et-rule {
+    border-top: 0.7mm solid #000;
+    margin: 2.5mm 1mm 0 1mm;
   }
-  .et-attr b {
-    font-weight: bold;
+
+  /* Codigo de lote grande en negrita, encima del QR. */
+  .et-codigo {
+    font-size: 32pt;
+    line-height: 1;
+    margin: 2mm 0 0 0;
+    letter-spacing: 1px;
   }
 
   /* QR grande y centrado de verdad (wrapper + inline-block). */
@@ -92,38 +101,29 @@
   }
   .et-qr {
     display: inline-block;
-    width: 52mm;
-    height: 52mm;
+    width: 54mm;
+    height: 54mm;
   }
 
-  /* Codigo de lote grande en mono: lo que se lee a ojo si el QR falla. */
-  .et-codigo {
-    font-family: "Courier New", monospace;
-    font-size: 24pt;
-    font-weight: bold;
+  /* Fechas en dos columnas (RECIBIDO / VENCE), rotulo arriba y mes/año abajo. */
+  .et-fechas {
+    width: 100%;
+    margin-top: 2.5mm;
+    border-collapse: collapse;
+  }
+  .et-fechas td {
+    text-align: center;
+    vertical-align: top;
+    width: 50%;
+  }
+  .et-fecha-rotulo {
+    font-size: 13pt;
     line-height: 1;
-    margin: 1.5mm 0 0 0;
     letter-spacing: 1px;
   }
-
-  /* Muestra del color RAL, centrada. Ancho fijo e inline-block para que
-     quede centrada aunque dompdf no respete margin:auto. */
-  .et-pildora-wrap {
-    text-align: center;
-    margin-top: 2mm;
-  }
-  .et-pildora {
-    display: inline-block;
-    width: 70mm;
-    height: 7mm;
-    border: 0.3mm solid #999;
-    border-radius: 3.5mm;
-  }
-
-  .et-fechas {
-    font-size: 10pt;
-    color: #555;
+  .et-fecha-valor {
+    font-size: 17pt;
     line-height: 1;
-    margin-top: 2mm;
+    margin-top: 0.5mm;
   }
 </style>
