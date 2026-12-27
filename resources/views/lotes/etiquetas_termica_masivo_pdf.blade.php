@@ -12,7 +12,7 @@
 </head>
 <body>
   @foreach ($etiquetas as $et)
-    @include('lotes._etiqueta_termica', ['lote' => $et['lote'], 'qrDataUri' => $et['qr']])
+    @include('lotes._etiqueta_termica', ['lote' => $et['lote'], 'qrDataUri' => $et['qr'], 'saltoAntes' => ! $loop->first])
   @endforeach
 </body>
 </html>
