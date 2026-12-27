@@ -31,11 +31,17 @@
      no recorta el desbordamiento, lo pagina (dejaba la ultima linea sola). */
   .etiqueta {
     position: relative;
-    width: 101.6mm;
+    width: 91.6mm;          /* 101.6 - 5mm a cada lado; se centra con margin:auto
+                               (dompdf lo respeta en un <div>). Sin box-sizing +
+                               padding lateral porque eso corria el bloque 5mm a
+                               la derecha y lo recortaba contra el borde. */
     height: auto;
-    box-sizing: border-box;
-    padding: 3mm 5mm 0 5mm;
+    margin: 0 auto;
+    padding: 2mm 0 0 0;
     text-align: center;
+    page-break-inside: avoid;   /* la etiqueta entera cae en una sola pagina;
+                                   sin esto dompdf parte las fechas al final y
+                                   las duplica en una pagina fantasma. */
   }
   .etiqueta.salto {
     page-break-before: always;
@@ -55,25 +61,25 @@
 
   /* Codigo interno del producto (P-0099). */
   .et-pcod {
-    font-size: 13pt;
+    font-size: 14pt;
     line-height: 1;
     letter-spacing: 1px;
   }
 
   /* RAL gigante, casi a todo el ancho. */
   .et-ral {
-    font-size: 34pt;
-    line-height: 0.92;
-    margin-top: 0.5mm;
+    font-size: 52pt;
+    line-height: 0.86;
+    margin-top: 0.4mm;
     white-space: nowrap;
     overflow: hidden;
   }
   /* Nombre oficial del color, grande. */
   .et-nombre {
-    font-size: 17pt;
+    font-size: 18pt;
     text-transform: uppercase;
-    line-height: 0.95;
-    margin-top: 1mm;
+    line-height: 0.92;
+    margin-top: 0.6mm;
     white-space: nowrap;
     overflow: hidden;
   }
@@ -82,8 +88,8 @@
      (varios acabados), baja de renglon en vez de recortarse. */
   .et-attr {
     font-size: 12.5pt;
-    line-height: 1.02;
-    margin-top: 0.6mm;
+    line-height: 0.98;
+    margin-top: 0.3mm;
     padding: 0 3mm;
     word-wrap: break-word;
   }
@@ -91,14 +97,14 @@
   /* Lineas divisorias arriba y abajo del bloque central (QR + LOT). */
   .et-rule {
     border-top: 0.8mm solid #000;
-    margin: 1.3mm 1mm 0 1mm;
+    margin: 1mm 1mm 0 1mm;
   }
 
   /* Codigo de lote grande, encima del QR. */
   .et-codigo {
-    font-size: 28pt;
+    font-size: 31pt;
     line-height: 1;
-    margin: 1mm 0 0 0;
+    margin: 0.9mm 0 0 0;
     letter-spacing: 1px;
   }
 
@@ -106,7 +112,7 @@
      se centra en dompdf (a diferencia de margin:auto en <img>). */
   .et-qr-box {
     width: 40mm;
-    margin: 1mm auto 0 auto;
+    margin: 0.6mm auto 0 auto;
   }
   .et-qr {
     display: inline-block;
@@ -118,7 +124,7 @@
      Con inline-block (no <table>): asi el overflow:hidden del contenedor las
      recorta en vez de que dompdf las empuje a otra pagina. */
   .et-fechas {
-    margin-top: 1.3mm;
+    margin-top: 0.9mm;
     text-align: center;
     font-size: 0;            /* evita el hueco entre inline-blocks */
   }
@@ -128,12 +134,12 @@
     text-align: center;
   }
   .et-fecha-rotulo {
-    font-size: 13pt;
+    font-size: 12pt;
     line-height: 1;
     letter-spacing: 1px;
   }
   .et-fecha-valor {
-    font-size: 17pt;
+    font-size: 16pt;
     line-height: 1;
     margin-top: 0.5mm;
   }
