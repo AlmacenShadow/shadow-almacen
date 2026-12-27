@@ -140,8 +140,8 @@
       <h3 class="font-semibold text-slate-800 mb-2">Etiquetas a imprimir</h3>
       <p class="text-xs text-slate-500 mb-4">
         Por defecto <span class="font-bold">{{ $lote->cantidad_cajas * \App\Support\Parametros::etiquetasPorCaja() }}</span> etiquetas
-        ({{ $lote->cantidad_cajas }} {{ $lote->cantidad_cajas === 1 ? 'caja' : 'cajas' }} × {{ \App\Support\Parametros::etiquetasPorCaja() }})
-        en hoja carta de 3 × 10, etiquetas de 67 × 25 mm.
+        ({{ $lote->cantidad_cajas }} {{ $lote->cantidad_cajas === 1 ? 'caja' : 'cajas' }} × {{ \App\Support\Parametros::etiquetasPorCaja() }}).
+        Formato recomendado: <span class="font-bold">térmica 4 × 6″</span>, una etiqueta por rollo con QR grande.
       </p>
 
       {{-- Preview de UNA etiqueta (replica el diseño del PDF) --}}
@@ -186,6 +186,17 @@
       <form method="GET" action="{{ route('lotes.etiquetas', $lote) }}" target="_blank" class="space-y-3">
         <div>
           <label class="block text-xs uppercase tracking-wider text-slate-500 font-semibold mb-1">
+            Formato
+          </label>
+          <select name="formato" id="formato_etiqueta" class="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                  onchange="document.getElementById('hoja_parcial_wrap').style.display = this.value === 'avery' ? 'block' : 'none'; if (this.value !== 'avery') { document.getElementById('hoja_parcial').checked = false; document.getElementById('desde_fila_wrap').style.display = 'none'; }">
+            <option value="termica">Térmica 4 × 6″ (impresora de rollo, QR grande)</option>
+            <option value="avery">Hoja carta 3 × 10 (etiquetas de 67 × 25 mm)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-slate-500 font-semibold mb-1">
             ¿Cuántas etiquetas?
           </label>
           <input type="number" name="cantidad" min="1" max="300"
@@ -193,7 +204,7 @@
                  class="w-full px-3 py-2 border border-slate-300 rounded-lg tabular-nums">
         </div>
 
-        <div>
+        <div id="hoja_parcial_wrap" style="display:none">
           <label class="flex items-center gap-2 text-sm">
             <input type="checkbox" id="hoja_parcial" onchange="document.getElementById('desde_fila_wrap').style.display = this.checked ? 'block' : 'none'">
             La hoja está parcialmente usada

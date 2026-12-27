@@ -38,6 +38,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/lotes',                  [LoteController::class, 'index'])->name('lotes.index');
     Route::get('/lotes/nuevo',            [LoteController::class, 'create'])->name('lotes.create');
     Route::post('/lotes',                 [LoteController::class, 'store'])->name('lotes.store');
+    // Etiquetas masivas (rutas estáticas antes de /lotes/{lote} para que no
+    // las capture el binding del modelo).
+    Route::get('/lotes/etiquetas',        [LoteController::class, 'etiquetasMasivas'])->name('lotes.etiquetas-masivas');
+    Route::get('/lotes/etiquetas.pdf',    [LoteController::class, 'etiquetasMasivasPdf'])->name('lotes.etiquetas-masivas.pdf');
     Route::get('/lotes/{lote}',           [LoteController::class, 'show'])->name('lotes.show');
     Route::get('/lotes/{lote}/etiquetas.pdf', [LoteController::class, 'etiquetasPdf'])->name('lotes.etiquetas');
     Route::get('/lotes/{lote}/editar',    [LoteController::class, 'edit'])->name('lotes.edit');
