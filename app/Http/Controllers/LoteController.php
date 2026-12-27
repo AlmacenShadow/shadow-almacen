@@ -374,6 +374,68 @@ class LoteController extends Controller
     }
 
     /**
+     * Pantalla para generar etiquetas térmicas 4×6 de VARIOS lotes a la vez:
+     * se marcan los lotes y sale una sola impresión con una etiqueta por lote.
+     */
+    public function etiquetasMasivas(Request $request): View
+    {
+        $this->autorizar();
+
+        $lotes = Lote::query()
+            ->with('producto.textura', 'producto.ralCatalogo')
+            ->orderByDesc('fecha_recepcion')
+            ->orderByDesc('id')
+            ->get();
+
+        return view('lotes.etiquetas_masivas', compact('lotes'));
+    }
+
+    /**
+     * PDF térmico 4×6 con UNA etiqueta por lote seleccionado (no por caja).
+     * Recibe ?lotes[]=id&lotes[]=id… en el orden elegido en la pantalla.
+     */
+    public function etiquetasMasivasPdf(Request $request)
+    {
+        $this->autorizar();
+
+        $params = $request->validate([
+            'lotes'   => ['required', 'array', 'min:1', 'max:200'],
+            'lotes.*' => ['integer', 'exists:lotes,id'],
+        ], [
+            'lotes.required' => 'Selecciona al menos un lote.',
+        ]);
+
+        // Cargamos en bloque y luego reordenamos según el orden de selección.
+        $porId = Lote::query()
+            ->with('producto.textura', 'producto.ralCatalogo')
+            ->whereIn('id', $params['lotes'])
+            ->get()
+            ->keyBy('id');
+
+        $etiquetas = [];
+        foreach ($params['lotes'] as $id) {
+            $lote = $porId->get((int) $id);
+            if (! $lote) {
+                continue;
+            }
+            $etiquetas[] = [
+                'lote' => $lote,
+                'qr'   => $this->qrDataUri($lote, 30),
+            ];
+        }
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('lotes.etiquetas_termica_masivo_pdf', [
+            'etiquetas' => $etiquetas,
+        ])->setPaper([0, 0, 288, 432]);   // 4×6 pulgadas = 288×432 pt
+
+        $nombre = count($etiquetas) === 1
+            ? "etiquetas-{$etiquetas[0]['lote']->codigo_barcode}.pdf"
+            : 'etiquetas-' . count($etiquetas) . '-lotes.pdf';
+
+        return $pdf->stream($nombre);
+    }
+
+    /**
      * Solo permite borrar si el lote NO tiene movimientos asociados.
      * Si los tiene, hay que corregir con ajustes en lugar de borrar
      * para no romper el historial de auditoría.
