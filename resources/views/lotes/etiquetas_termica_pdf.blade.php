@@ -12,7 +12,7 @@
 </head>
 <body>
   @for ($i = 0; $i < $cantidad; $i++)
-    @include('lotes._etiqueta_termica', ['lote' => $lote, 'qrDataUri' => $qrDataUri])
+    @include('lotes._etiqueta_termica', ['lote' => $lote, 'qrDataUri' => $qrDataUri, 'saltoAntes' => $i > 0])
   @endfor
 </body>
 </html>

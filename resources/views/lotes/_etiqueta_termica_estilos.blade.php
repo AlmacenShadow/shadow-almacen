@@ -2,8 +2,13 @@
   Estilos compartidos de la etiqueta termica 4x6. Lo usan tanto el PDF de un
   solo lote (varias copias) como el PDF masivo (una etiqueta por lote).
 
-  Diseno segun el modelo aprobado por Carlos (2026-12-27): todo en negrita
-  fuerte y centrado, con lineas divisorias y las fechas en dos columnas.
+  Diseno segun el modelo aprobado por Carlos (2026-12-27): tipografia condensada
+  y muy gruesa (Anton), todo centrado y grande, con lineas divisorias y las
+  fechas en dos columnas.
+
+  La fuente Anton (OFL) va instalada en storage/fonts (installed-fonts.json), no
+  por @font-face, para no depender de la ruta absoluta del servidor. Si algun
+  dia falta, el .ttf fuente esta en resources/fonts/Anton-Regular.ttf.
 --}}
 <style>
   @page {
@@ -13,23 +18,27 @@
   body {
     margin: 0;
     padding: 0;
-    font-family: "Helvetica", "Arial", sans-serif;
-    font-weight: bold;
+    font-family: "Anton", "Helvetica", sans-serif;
     color: #000;
   }
   /* Alto por debajo de la pagina fisica (152.4mm) + page-break-inside:avoid:
      cada etiqueta cae entera en su propia pagina (la siguiente no cabe en el
-     resto y pasa completa a la hoja nueva), sin hojas en blanco y sin que el
-     triangulo absoluto de la siguiente se asome al pie de la anterior. */
+     resto y pasa completa a la hoja nueva), sin hojas en blanco.
+
+     Una etiqueta por pagina: altura natural (el contenido cabe de sobra en los
+     152.4mm de la hoja) y un salto de pagina ANTES de cada etiqueta menos la
+     primera (clase .salto). No se usa alto fijo + overflow:hidden porque dompdf
+     no recorta el desbordamiento, lo pagina (dejaba la ultima linea sola). */
   .etiqueta {
     position: relative;
     width: 101.6mm;
-    height: 144mm;
+    height: auto;
     box-sizing: border-box;
-    padding: 4mm 5mm 0 5mm;
+    padding: 3mm 5mm 0 5mm;
     text-align: center;
-    overflow: hidden;
-    page-break-inside: avoid;
+  }
+  .etiqueta.salto {
+    page-break-before: always;
   }
 
   /* Marca de propietario externo: triangulo lleno en la esquina superior
@@ -46,26 +55,25 @@
 
   /* Codigo interno del producto (P-0099). */
   .et-pcod {
-    font-size: 14pt;
+    font-size: 13pt;
     line-height: 1;
     letter-spacing: 1px;
   }
 
-  /* RAL gigante. */
+  /* RAL gigante, casi a todo el ancho. */
   .et-ral {
-    font-size: 46pt;
-    line-height: 0.95;
+    font-size: 34pt;
+    line-height: 0.92;
     margin-top: 0.5mm;
-    letter-spacing: -1px;
     white-space: nowrap;
     overflow: hidden;
   }
   /* Nombre oficial del color, grande. */
   .et-nombre {
-    font-size: 19pt;
+    font-size: 17pt;
     text-transform: uppercase;
-    line-height: 1;
-    margin-top: 0.5mm;
+    line-height: 0.95;
+    margin-top: 1mm;
     white-space: nowrap;
     overflow: hidden;
   }
@@ -73,48 +81,51 @@
   /* Atributos del producto, una idea por linea. Si una linea es muy larga
      (varios acabados), baja de renglon en vez de recortarse. */
   .et-attr {
-    font-size: 13pt;
-    line-height: 1.1;
-    margin-top: 0.8mm;
+    font-size: 12.5pt;
+    line-height: 1.02;
+    margin-top: 0.6mm;
     padding: 0 3mm;
     word-wrap: break-word;
   }
 
-  /* Lineas divisorias arriba y abajo del bloque central. */
+  /* Lineas divisorias arriba y abajo del bloque central (QR + LOT). */
   .et-rule {
-    border-top: 0.7mm solid #000;
-    margin: 2.5mm 1mm 0 1mm;
+    border-top: 0.8mm solid #000;
+    margin: 1.3mm 1mm 0 1mm;
   }
 
-  /* Codigo de lote grande en negrita, encima del QR. */
+  /* Codigo de lote grande, encima del QR. */
   .et-codigo {
-    font-size: 32pt;
+    font-size: 28pt;
     line-height: 1;
-    margin: 2mm 0 0 0;
+    margin: 1mm 0 0 0;
     letter-spacing: 1px;
   }
 
-  /* QR grande y centrado de verdad (wrapper + inline-block). */
-  .et-qr-wrap {
-    text-align: center;
-    margin-top: 1.5mm;
+  /* QR grande y centrado de verdad: un <div> con ancho fijo y margin:auto SÍ
+     se centra en dompdf (a diferencia de margin:auto en <img>). */
+  .et-qr-box {
+    width: 40mm;
+    margin: 1mm auto 0 auto;
   }
   .et-qr {
     display: inline-block;
-    width: 54mm;
-    height: 54mm;
+    width: 40mm;
+    height: 40mm;
   }
 
-  /* Fechas en dos columnas (RECIBIDO / VENCE), rotulo arriba y mes/año abajo. */
+  /* Fechas en dos columnas (RECIBIDO / VENCE), rotulo arriba y mes/año abajo.
+     Con inline-block (no <table>): asi el overflow:hidden del contenedor las
+     recorta en vez de que dompdf las empuje a otra pagina. */
   .et-fechas {
-    width: 100%;
-    margin-top: 2.5mm;
-    border-collapse: collapse;
-  }
-  .et-fechas td {
+    margin-top: 1.3mm;
     text-align: center;
+    font-size: 0;            /* evita el hueco entre inline-blocks */
+  }
+  .et-fcol {
+    display: inline-block;
     vertical-align: top;
-    width: 50%;
+    text-align: center;
   }
   .et-fecha-rotulo {
     font-size: 13pt;

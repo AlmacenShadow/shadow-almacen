@@ -24,7 +24,7 @@
     $p->brillo_pct !== null ? $p->brillo_pct . '% brillo' : null,
   ]);
 @endphp
-<div class="etiqueta">
+<div class="etiqueta {{ ($saltoAntes ?? false) ? 'salto' : '' }}">
   @if ($externo)
     <div class="et-externo"></div>
   @endif
@@ -50,24 +50,19 @@
 
   <p class="et-codigo">{{ $lote->codigo_barcode }}</p>
 
-  <div class="et-qr-wrap">
+  <div class="et-qr-box">
     <img class="et-qr" src="{{ $qrDataUri }}" alt="{{ $lote->codigo_barcode }}">
   </div>
 
   <div class="et-rule"></div>
 
-  <table class="et-fechas">
-    <tr>
-      <td @unless ($lote->fecha_vencimiento) style="width: 100%;" @endunless>
-        <div class="et-fecha-rotulo">RECIBIDO</div>
-        <div class="et-fecha-valor">{{ $lote->fecha_recepcion->format('m/Y') }}</div>
-      </td>
-      @if ($lote->fecha_vencimiento)
-        <td>
-          <div class="et-fecha-rotulo">VENCE</div>
-          <div class="et-fecha-valor">{{ $lote->fecha_vencimiento->format('m/Y') }}</div>
-        </td>
-      @endif
-    </tr>
-  </table>
+  <div class="et-fechas">
+    <div class="et-fcol" style="width: {{ $lote->fecha_vencimiento ? '49%' : '100%' }};">
+      <div class="et-fecha-rotulo">RECIBIDO</div>
+      <div class="et-fecha-valor">{{ $lote->fecha_recepcion->format('m/Y') }}</div>
+    </div>@if ($lote->fecha_vencimiento)<div class="et-fcol" style="width: 49%;">
+      <div class="et-fecha-rotulo">VENCE</div>
+      <div class="et-fecha-valor">{{ $lote->fecha_vencimiento->format('m/Y') }}</div>
+    </div>@endif
+  </div>
 </div>
