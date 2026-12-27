@@ -51,8 +51,10 @@
      derecha. Solo señala que la caja es ajena; no dice de quien. */
   .et-externo {
     position: absolute;
-    top: 0;
-    right: 0;
+    top: -2mm;
+    right: -5mm;        /* .etiqueta va 5mm adentro (margin:auto) y 2mm
+                           abajo (padding-top); con esto el triangulo llega a
+                           la esquina real de la hoja. */
     width: 0;
     height: 0;
     border-top: 16mm solid #000;
@@ -68,9 +70,9 @@
 
   /* RAL gigante, casi a todo el ancho. */
   .et-ral {
-    font-size: 52pt;
-    line-height: 0.86;
-    margin-top: 0.4mm;
+    font-size: 56pt;
+    line-height: 0.84;
+    margin-top: 0.2mm;
     white-space: nowrap;
     overflow: hidden;
   }
@@ -78,8 +80,8 @@
   .et-nombre {
     font-size: 18pt;
     text-transform: uppercase;
-    line-height: 0.92;
-    margin-top: 0.6mm;
+    line-height: 0.9;
+    margin-top: 0.3mm;
     white-space: nowrap;
     overflow: hidden;
   }
@@ -88,8 +90,8 @@
      (varios acabados), baja de renglon en vez de recortarse. */
   .et-attr {
     font-size: 12.5pt;
-    line-height: 0.98;
-    margin-top: 0.3mm;
+    line-height: 0.95;
+    margin-top: 0.15mm;
     padding: 0 3mm;
     word-wrap: break-word;
   }
@@ -97,14 +99,14 @@
   /* Lineas divisorias arriba y abajo del bloque central (QR + LOT). */
   .et-rule {
     border-top: 0.8mm solid #000;
-    margin: 1mm 1mm 0 1mm;
+    margin: 1.4mm 1mm 0 1mm;
   }
 
   /* Codigo de lote grande, encima del QR. */
   .et-codigo {
     font-size: 31pt;
     line-height: 1;
-    margin: 0.9mm 0 0 0;
+    margin: 0.5mm 0 0 0;
     letter-spacing: 1px;
   }
 
@@ -112,12 +114,16 @@
      se centra en dompdf (a diferencia de margin:auto en <img>). */
   .et-qr-box {
     width: 40mm;
-    margin: 0.6mm auto 0 auto;
+    margin: 1.2mm auto 0 auto;
   }
   .et-qr {
     display: inline-block;
-    width: 40mm;
-    height: 40mm;
+    width: 34mm;
+    height: 34mm;
+    /* 3mm de borde BLANCO = zona de silencio del QR por los 4 lados, horneada
+       en la caja (no es margen de bloque, que disparaba la pagina fantasma).
+       Footprint 34+3+3 = 40mm. */
+    border: 3mm solid #fff;
   }
 
   /* Fechas en dos columnas (RECIBIDO / VENCE), rotulo arriba y mes/año abajo.
