@@ -381,13 +381,19 @@ class LoteController extends Controller
     {
         $this->autorizar();
 
+        // Agrupados por ubicación (sin ubicación al final) para poder marcar e
+        // imprimir de una vez todos los lotes de un mismo estante.
         $lotes = Lote::query()
             ->with('producto.textura', 'producto.ralCatalogo')
+            ->orderByRaw("(ubicacion is null or ubicacion = '') asc")
+            ->orderBy('ubicacion')
             ->orderByDesc('fecha_recepcion')
             ->orderByDesc('id')
             ->get();
 
-        return view('lotes.etiquetas_masivas', compact('lotes'));
+        $ubicaciones = \App\Support\Catalogo::opciones('ubicacion');
+
+        return view('lotes.etiquetas_masivas', compact('lotes', 'ubicaciones'));
     }
 
     /**
