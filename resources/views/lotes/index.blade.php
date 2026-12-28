@@ -42,7 +42,6 @@
             <th class="text-right px-4 py-3" data-orden="num">Cajas</th>
             <th class="text-right px-4 py-3" data-orden="num">Recibido</th>
             <th class="text-right px-4 py-3" data-orden="num">Stock actual</th>
-            <th></th>
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100">
@@ -61,7 +60,8 @@
                       title="{{ $l->hex_resuelto ?? '' }}"></span>
               </td>
               <td class="px-4 py-3 font-mono whitespace-nowrap" data-v="{{ $l->codigo_barcode }}">
-                {{ $l->codigo_barcode }}
+                <a href="{{ route('lotes.show', $l->id) }}"
+                   class="text-amber-600 hover:text-amber-700 hover:underline font-semibold">{{ $l->codigo_barcode }}</a>
                 @if ($l->propietario_externo)
                   <x-propietario-alerta :nombre="$l->propietario_nombre" class="w-4 h-4 ml-1" />
                 @endif
@@ -94,9 +94,6 @@
                 <div class="w-32 ml-auto bg-slate-200 rounded-full h-1.5 mt-1">
                   <div class="{{ $color }} h-1.5 rounded-full" style="width: {{ $pct }}%"></div>
                 </div>
-              </td>
-              <td class="px-4 py-3 text-right">
-                <a href="{{ route('lotes.show', $l->id) }}" class="text-amber-600 hover:underline text-sm">ver</a>
               </td>
             </tr>
           @endforeach
