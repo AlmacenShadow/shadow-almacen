@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 {{--
-  Etiquetas termicas 4x6 de VARIOS lotes: UNA etiqueta por lote (no por caja).
+  Etiquetas termicas 4x6 de VARIOS lotes: una lista ya repetida, una entrada por copia.
   $etiquetas es una lista de ['lote' => Lote, 'qr' => dataUri], en el orden
   elegido. Reutiliza el mismo parcial y estilos que el PDF de un solo lote.
 --}}
 <html>
 <head>
   <meta charset="UTF-8">
-  <title>Etiquetas de {{ count($etiquetas) }} lotes</title>
+  <title>{{ count($etiquetas) }} etiquetas</title>
   @include('lotes._etiqueta_termica_estilos')
 </head>
 <body>

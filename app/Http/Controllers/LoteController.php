@@ -12,6 +12,9 @@ use Illuminate\View\View;
 
 class LoteController extends Controller
 {
+    /** Tope de etiquetas térmicas por PDF en la impresión de varios lotes. */
+    private const MAX_ETIQUETAS_MASIVAS = 500;
+
     /** Encargado y admin pueden editar/borrar lotes. */
     private function autorizar(): void
     {
@@ -375,7 +378,8 @@ class LoteController extends Controller
 
     /**
      * Pantalla para generar etiquetas térmicas 4×6 de VARIOS lotes a la vez:
-     * se marcan los lotes y sale una sola impresión con una etiqueta por lote.
+     * se marcan los lotes y sale una sola impresión, con una etiqueta por caja
+     * (la cantidad se puede cambiar en cada fila).
      */
     public function etiquetasMasivas(Request $request): View
     {
@@ -393,50 +397,72 @@ class LoteController extends Controller
 
         $ubicaciones = \App\Support\Catalogo::opciones('ubicacion');
 
-        return view('lotes.etiquetas_masivas', compact('lotes', 'ubicaciones'));
+        return view('lotes.etiquetas_masivas', [
+            'lotes'       => $lotes,
+            'ubicaciones' => $ubicaciones,
+            'maximo'      => self::MAX_ETIQUETAS_MASIVAS,
+        ]);
     }
 
     /**
-     * PDF térmico 4×6 con UNA etiqueta por lote seleccionado (no por caja).
-     * Recibe ?lotes[]=id&lotes[]=id… en el orden elegido en la pantalla.
+     * PDF térmico 4×6 de varios lotes, con las copias pedidas de cada uno
+     * (la pantalla propone una por caja).
+     *
+     * Recibe ?sel=12-3.45-1 (idLote-cantidad separados por punto), en el orden
+     * de la pantalla. Va compacto para que quepan cientos de lotes en la URL.
      */
     public function etiquetasMasivasPdf(Request $request)
     {
         $this->autorizar();
 
         $params = $request->validate([
-            'lotes'   => ['required', 'array', 'min:1', 'max:200'],
-            'lotes.*' => ['integer', 'exists:lotes,id'],
+            'sel' => ['required', 'string', 'regex:/^\d{1,9}-\d{1,3}(\.\d{1,9}-\d{1,3})*$/'],
         ], [
-            'lotes.required' => 'Selecciona al menos un lote.',
+            'sel.required' => 'Selecciona al menos un lote.',
+            'sel.regex'    => 'La selección de etiquetas no es válida.',
         ]);
+
+        $cantidades = [];
+        foreach (explode('.', $params['sel']) as $par) {
+            [$id, $n] = array_map('intval', explode('-', $par));
+            if ($n > 0) {
+                $cantidades[$id] = $n;
+            }
+        }
+
+        $total = array_sum($cantidades);
+        if ($total < 1 || $total > self::MAX_ETIQUETAS_MASIVAS) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'sel' => 'Se pueden imprimir entre 1 y ' . self::MAX_ETIQUETAS_MASIVAS . " etiquetas por vez (pediste {$total}).",
+            ]);
+        }
 
         // Cargamos en bloque y luego reordenamos según el orden de selección.
         $porId = Lote::query()
             ->with('producto.textura', 'producto.ralCatalogo')
-            ->whereIn('id', $params['lotes'])
+            ->whereIn('id', array_keys($cantidades))
             ->get()
             ->keyBy('id');
 
+        abort_if($porId->isEmpty(), 404);
+
         $etiquetas = [];
-        foreach ($params['lotes'] as $id) {
-            $lote = $porId->get((int) $id);
+        foreach ($cantidades as $id => $n) {
+            $lote = $porId->get($id);
             if (! $lote) {
                 continue;
             }
-            $etiquetas[] = [
-                'lote' => $lote,
-                'qr'   => $this->qrDataUri($lote, 30),
-            ];
+            $etiqueta = ['lote' => $lote, 'qr' => $this->qrDataUri($lote, 30)];
+            array_push($etiquetas, ...array_fill(0, $n, $etiqueta));
         }
 
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('lotes.etiquetas_termica_masivo_pdf', [
             'etiquetas' => $etiquetas,
         ])->setPaper([0, 0, 288, 432]);   // 4×6 pulgadas = 288×432 pt
 
-        $nombre = count($etiquetas) === 1
+        $nombre = $porId->count() === 1
             ? "etiquetas-{$etiquetas[0]['lote']->codigo_barcode}.pdf"
-            : 'etiquetas-' . count($etiquetas) . '-lotes.pdf';
+            : "etiquetas-{$porId->count()}-lotes.pdf";
 
         return $pdf->stream($nombre);
     }
