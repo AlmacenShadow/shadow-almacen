@@ -20,6 +20,14 @@
     <div class="flex flex-wrap items-center gap-3 p-4 border-b border-slate-200 bg-slate-50">
       <input type="text" id="buscar-lote" placeholder="Buscar por código, color, producto…"
              class="flex-1 min-w-[220px] px-3 py-2 border border-slate-300 rounded-lg text-sm">
+      <select id="filtro-ubicacion"
+              class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+        <option value="">Todas las ubicaciones</option>
+        @foreach ($ubicaciones as $clave => $nombre)
+          <option value="{{ $clave }}">{{ $nombre }}</option>
+        @endforeach
+        <option value="__sin__">Sin ubicación</option>
+      </select>
       <div class="flex items-center gap-2 text-sm">
         <button type="button" id="sel-todos" class="px-3 py-2 border border-slate-300 rounded-lg hover:bg-white">Seleccionar todos</button>
         <button type="button" id="sel-ninguno" class="px-3 py-2 border border-slate-300 rounded-lg hover:bg-white">Ninguno</button>
@@ -44,6 +52,7 @@
             <th class="px-3 py-3 w-10"></th>
             <th class="text-left px-4 py-3">Código</th>
             <th class="text-left px-4 py-3">Producto</th>
+            <th class="text-left px-4 py-3">Ubicación</th>
             <th class="text-right px-4 py-3">Recepción</th>
             <th class="text-right px-4 py-3">Vence</th>
           </tr>
@@ -51,14 +60,18 @@
         <tbody class="divide-y divide-slate-100">
           @foreach ($lotes as $l)
             @php
+              $ubicNombre = \App\Support\Catalogo::nombre('ubicacion', $l->ubicacion);
               $busca = trim(
                 $l->codigo_barcode . ' ' . $l->producto->ral . ' ' .
                 ($l->producto->nombre_ral_oficial ?? '') . ' ' .
                 ($l->producto->descripcion ?? '') . ' ' .
-                ($l->producto->marca ?? '')
+                ($l->producto->marca ?? '') . ' ' .
+                ($ubicNombre ?? '')
               );
             @endphp
-            <tr class="fila-lote hover:bg-amber-50" data-busca="{{ \Illuminate\Support\Str::lower($busca) }}">
+            <tr class="fila-lote hover:bg-amber-50"
+                data-busca="{{ \Illuminate\Support\Str::lower($busca) }}"
+                data-ubic="{{ $l->ubicacion ?: '__sin__' }}">
               <td class="px-4 py-2">
                 <input type="checkbox" name="lotes[]" value="{{ $l->id }}"
                        class="chk-lote w-4 h-4 align-middle">
@@ -80,6 +93,13 @@
                   <div class="text-xs text-slate-500 mt-0.5">{{ $l->producto->descripcion }}</div>
                 @endif
               </td>
+              <td class="px-4 py-3 whitespace-nowrap">
+                @if ($ubicNombre)
+                  <span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">{{ $ubicNombre }}</span>
+                @else
+                  <span class="text-slate-400">— sin ubicación</span>
+                @endif
+              </td>
               <td class="px-4 py-3 text-right tabular-nums">@fecha($l->fecha_recepcion)</td>
               <td class="px-4 py-3 text-right tabular-nums text-slate-500">
                 <x-vencimiento :fecha="$l->fecha_vencimiento" detalle />
@@ -99,6 +119,7 @@
       const cuenta  = document.getElementById('cuenta');
       const btn     = document.getElementById('btn-generar');
       const buscar  = document.getElementById('buscar-lote');
+      const filtroU = document.getElementById('filtro-ubicacion');
       const filas   = Array.from(form.querySelectorAll('.fila-lote'));
 
       function visibles() {
@@ -120,13 +141,18 @@
         refrescar();
       });
 
-      buscar.addEventListener('input', () => {
+      function aplicarFiltros() {
         const q = buscar.value.trim().toLowerCase();
+        const u = filtroU.value;
         filas.forEach(tr => {
-          const hit = !q || (tr.dataset.busca || '').includes(q);
-          tr.style.display = hit ? '' : 'none';
+          const hitTexto = !q || (tr.dataset.busca || '').includes(q);
+          const hitUbic  = !u || tr.dataset.ubic === u;
+          tr.style.display = (hitTexto && hitUbic) ? '' : 'none';
         });
-      });
+        refrescar();
+      }
+      buscar.addEventListener('input', aplicarFiltros);
+      filtroU.addEventListener('change', aplicarFiltros);
 
       // Evita abrir una pestaña en blanco si no hay nada marcado.
       form.addEventListener('submit', (e) => {
