@@ -141,17 +141,25 @@
       <p class="text-xs text-slate-500 mb-4">
         Por defecto <span class="font-bold">{{ $lote->cantidad_cajas * \App\Support\Parametros::etiquetasPorCaja() }}</span> etiquetas
         ({{ $lote->cantidad_cajas }} {{ $lote->cantidad_cajas === 1 ? 'caja' : 'cajas' }} × {{ \App\Support\Parametros::etiquetasPorCaja() }}).
-        Formato recomendado: <span class="font-bold">térmica 4 × 6″</span>, una etiqueta por rollo con QR grande.
+        Formato recomendado: <span class="font-bold">térmica 4 × 6″</span>, una etiqueta por página con QR grande.
       </p>
 
-      {{-- Preview de UNA etiqueta (replica el diseño del PDF) --}}
+      {{-- Preview de UNA etiqueta: la del formato elegido abajo --}}
       @php
         $fechasEtiqueta = 'R' . $lote->fecha_recepcion->format('ym');
         if ($lote->fecha_vencimiento) {
             $fechasEtiqueta .= ' / V' . $lote->fecha_vencimiento->format('ym');
         }
       @endphp
-      <div class="border-2 border-dashed border-slate-300 rounded-lg p-4 mb-4">
+      {{-- Térmica 4×6 (384 × 576 px) al 60%: misma plantilla que el PDF --}}
+      <div id="preview_termica" class="border-2 border-dashed border-slate-300 rounded-lg p-4 mb-4">
+        <div class="mx-auto border border-slate-800 bg-white overflow-hidden" style="width: 232px; height: 347px;">
+          <iframe title="Vista previa de la etiqueta" scrolling="no" tabindex="-1"
+                  style="width: 384px; height: 576px; border: 0; transform: scale(0.6); transform-origin: 0 0; pointer-events: none;"
+                  srcdoc="{{ view('lotes._etiqueta_termica_preview', ['lote' => $lote, 'qrDataUri' => $qrDataUri])->render() }}"></iframe>
+        </div>
+      </div>
+      <div id="preview_avery" class="border-2 border-dashed border-slate-300 rounded-lg p-4 mb-4" style="display:none">
         {{-- Replica a escala 3px = 1mm sobre la etiqueta de 67 x 25.39mm, para
              que las proporciones de tipografía y QR sean las del PDF y no las
              del ancho del panel. Sin truncate: si el nombre no cabe baja de
@@ -188,8 +196,8 @@
           <label class="block text-xs uppercase tracking-wider text-slate-500 font-semibold mb-1">
             Formato
           </label>
-          <select name="formato" id="formato_etiqueta" class="w-full px-3 py-2 border border-slate-300 rounded-lg"
-                  onchange="document.getElementById('hoja_parcial_wrap').style.display = this.value === 'avery' ? 'block' : 'none'; if (this.value !== 'avery') { document.getElementById('hoja_parcial').checked = false; document.getElementById('desde_fila_wrap').style.display = 'none'; }">
+          <select name="formato" id="formato_etiqueta" autocomplete="off" class="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                  onchange="document.getElementById('preview_termica').style.display = this.value === 'avery' ? 'none' : 'block'; document.getElementById('preview_avery').style.display = this.value === 'avery' ? 'block' : 'none'; document.getElementById('hoja_parcial_wrap').style.display = this.value === 'avery' ? 'block' : 'none'; if (this.value !== 'avery') { document.getElementById('hoja_parcial').checked = false; document.getElementById('desde_fila_wrap').style.display = 'none'; }">
             <option value="termica">Térmica 4 × 6″ (impresora de rollo, QR grande)</option>
             <option value="avery">Hoja carta 3 × 10 (etiquetas de 67 × 25 mm)</option>
           </select>
