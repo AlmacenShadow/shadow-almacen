@@ -70,7 +70,7 @@
 
   /* RAL gigante, casi a todo el ancho. */
   .et-ral {
-    font-size: 56pt;
+    font-size: 54pt;
     line-height: 0.84;
     margin-top: 0.2mm;
     white-space: nowrap;
@@ -78,7 +78,7 @@
   }
   /* Nombre oficial del color, grande. */
   .et-nombre {
-    font-size: 18pt;
+    font-size: 17pt;
     text-transform: uppercase;
     line-height: 0.9;
     margin-top: 0.3mm;
@@ -89,37 +89,37 @@
   /* Atributos del producto, una idea por linea. Si una linea es muy larga
      (varios acabados), baja de renglon en vez de recortarse. */
   .et-attr {
-    font-size: 12.5pt;
-    line-height: 0.95;
+    font-size: 11pt;
+    line-height: 0.98;
     margin-top: 0.15mm;
-    padding: 0 3mm;
+    padding: 0 2mm;
     word-wrap: break-word;
   }
 
   /* Lineas divisorias arriba y abajo del bloque central (QR + LOT). */
   .et-rule {
     border-top: 0.8mm solid #000;
-    margin: 1.4mm 1mm 0 1mm;
+    margin: 1.1mm 1mm 0 1mm;
   }
 
   /* Codigo de lote grande, encima del QR. */
   .et-codigo {
-    font-size: 31pt;
+    font-size: 28pt;
     line-height: 1;
-    margin: 0.5mm 0 0 0;
+    margin: 0.4mm 0 0 0;
     letter-spacing: 1px;
   }
 
   /* QR grande y centrado de verdad: un <div> con ancho fijo y margin:auto SÍ
      se centra en dompdf (a diferencia de margin:auto en <img>). */
   .et-qr-box {
-    width: 40mm;
-    margin: 1.2mm auto 0 auto;
+    width: 39mm;
+    margin: 0.9mm auto 0 auto;
   }
   .et-qr {
     display: inline-block;
-    width: 34mm;
-    height: 34mm;
+    width: 33mm;
+    height: 33mm;
     /* 3mm de borde BLANCO = zona de silencio del QR por los 4 lados, horneada
        en la caja (no es margen de bloque, que disparaba la pagina fantasma).
        Footprint 34+3+3 = 40mm. */
@@ -130,7 +130,7 @@
      Con inline-block (no <table>): asi el overflow:hidden del contenedor las
      recorta en vez de que dompdf las empuje a otra pagina. */
   .et-fechas {
-    margin-top: 0.9mm;
+    margin-top: 0.8mm;
     text-align: center;
     font-size: 0;            /* evita el hueco entre inline-blocks */
   }
@@ -140,13 +140,13 @@
     text-align: center;
   }
   .et-fecha-rotulo {
-    font-size: 12pt;
+    font-size: 11pt;
     line-height: 1;
     letter-spacing: 1px;
   }
   .et-fecha-valor {
-    font-size: 16pt;
+    font-size: 15pt;
     line-height: 1;
-    margin-top: 0.5mm;
+    margin-top: 0.4mm;
   }
 </style>
